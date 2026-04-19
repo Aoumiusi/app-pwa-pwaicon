@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PWA アイコン生成ツール</title>
+  
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#4a90e2">
+  <meta name="description" content="SVGからPWAアイコンを生成するツール">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="PWA Icon">
+  
+  <!-- Manifest -->
+  <link rel="manifest" href="./manifest.json">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+    }
+    
+    body {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #f5f5f5;
+      color: #333;
+    }
+    
+    .container {
+      background-color: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    h1 {
+      color: #4a90e2;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    
+    .section {
+      margin-bottom: 20px;
+      padding: 15px;
+      border: 1px solid #eee;
+      border-radius: 8px;
+    }
+    
+    .section-title {
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+      color: #4a90e2;
+    }
+    
+    .svg-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    textarea {
+      width: 100%;
+      height: 200px;
+      padding: 10px;
+      font-family: monospace;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      resize: vertical;
+      margin-bottom: 15px;
+    }
+    
+    .preview {
+      width: 150px;
+      height: 150px;
+      border: 1px solid #ddd;
+      margin: 10px auto;
+      border-radius: 8px;
+      overflow: hidden;
+      background-color: #f9f9f9;
+    }
+    
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    
+    .color-input {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .color-input label {
+      flex: 1;
+    }
+    
+    .color-input input {
+      width: 50px;
+      height: 30px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    
+    button {
+      background-color: #4a90e2;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.2s;
+    }
+    
+    button:hover {
+      background-color: #3a80d2;
+    }
+    
+    .generated-icons {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+    
+    .icon-item {
+      border: 1px solid #eee;
+      border-radius: 8px;
+      overflow: hidden;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background-color: white;
+    }
+    
+    .icon-image {
+      width: 100px;
+      height: 100px;
+      object-fit: contain;
+      margin-bottom: 10px;
+    }
+    
+    .icon-name {
+      font-size: 14px;
+      color: #666;
+      text-align: center;
+    }
+    
+    .download-link {
+      margin-top: 8px;
+      color: #4a90e2;
+      text-decoration: none;
+      font-size: 12px;
+    }
+    
+    .instructions {
+      background-color: #f9f9f9;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 20px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    
+    .instructions h3 {
+      margin-bottom: 10px;
+      color: #4a90e2;
+    }
+    
+    .instructions ul {
+      margin-left: 20px;
+    }
+    
+    .instructions li {
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>PWA アイコン生成ツール</h1>
+    
+    <div class="section">
+      <h2 class="section-title">1. SVGコードを入力</h2>
+      <div class="svg-container">
+        <textarea id="svg-code" placeholder="ここにSVGコードを貼り付けてください..."></textarea>
+      </div>
+    </div>
+    
+    <div class="section">
+      <h2 class="section-title">2. プレビュー</h2>
+      <div class="preview" id="svg-preview"></div>
+      
+      <div class="controls">
+        <div class="color-input">
+          <label for="background-color">マスカブルアイコンの背景色:</label>
+          <input type="color" id="background-color" value="#4a90e2">
+        </div>
+      </div>
+      
+      <button id="generate-icons">アイコンを生成</button>
+    </div>
+    
+    <div class="section">
+      <h2 class="section-title">3. 生成されたアイコン</h2>
+      <div class="generated-icons" id="icons-container"></div>
+    </div>
+    
+    <div class="instructions">
+      <h3>使い方</h3>
+      <ul>
+        <li>SVGコードをテキストエリアに貼り付けます</li>
+        <li>マスカブルアイコン用の背景色を必要に応じて調整します</li>
+        <li>「アイコンを生成」ボタンをクリックします</li>
+        <li>生成されたアイコンが表示されます。各アイコンの下にあるリンクからダウンロードできます</li>
+        <li>生成したアイコンはPWAのmanifest.jsonファイルで使用できます</li>
+      </ul>
+      
+      <h3>生成されるアイコン</h3>
+      <ul>
+        <li><strong>icon-192.png</strong>: 192x192 サイズの標準アイコン</li>
+        <li><strong>icon-512.png</strong>: 512x512 サイズの標準アイコン</li>
+        <li><strong>icon-maskable-192.png</strong>: 192x192 サイズのマスカブルアイコン</li>
+        <li><strong>icon-maskable-512.png</strong>: 512x512 サイズのマスカブルアイコン</li>
+      </ul>
+    </div>
+  </div>
+  
+  <script>
+    // SVGプレビューを更新する関数
+    function updateSVGPreview() {
+      const svgCode = document.getElementById('svg-code').value;
+      const previewContainer = document.getElementById('svg-preview');
+      
+      // プレビューを更新
+      previewContainer.innerHTML = svgCode;
+      
+      // SVGのサイズを調整
+      const svgElement = previewContainer.querySelector('svg');
+      if (svgElement) {
+        svgElement.setAttribute('width', '100%');
+        svgElement.setAttribute('height', '100%');
+      }
+    }
+    
+    // SVGからPNGを生成する関数
+    function svgToPng(svgElement, width, height) {
+      return new Promise((resolve, reject) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        
+        // SVG文字列を画像に変換
+        const img = new Image();
+        const svgBlob = new Blob([svgElement.outerHTML], {type: 'image/svg+xml'});
+        const url = URL.createObjectURL(svgBlob);
+        
+        img.onload = () => {
+          ctx.drawImage(img, 0, 0, width, height);
+          URL.revokeObjectURL(url);
+          
+          // PNGにエクスポート
+          const pngUrl = canvas.toDataURL('image/png');
+          resolve(pngUrl);
+        };
+        
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+    
+    // マスカブルアイコンを作成する関数
+    function createMaskableIcon(svgElement, width, height, backgroundColor) {
+      return new Promise((resolve, reject) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        
+        // 背景色で塗りつぶす
+        ctx.fillStyle = backgroundColor;
+        ctx.fillRect(0, 0, width, height);
+        
+        // SVG文字列を画像に変換
+        const img = new Image();
+        const svgBlob = new Blob([svgElement.outerHTML], {type: 'image/svg+xml'});
+        const url = URL.createObjectURL(svgBlob);
+        
+        img.onload = () => {
+          // マスカブルアイコンのセーフゾーンは中央の60%程度
+          const scale = 0.6;
+          const newWidth = width * scale;
+          const newHeight = height * scale;
+          const offsetX = (width - newWidth) / 2;
+          const offsetY = (height - newHeight) / 2;
+          
+          ctx.drawImage(img, offsetX, offsetY, newWidth, newHeight);
+          URL.revokeObjectURL(url);
+          
+          // PNGにエクスポート
+          const pngUrl = canvas.toDataURL('image/png');
+          resolve(pngUrl);
+        };
+        
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+    
+    // アイコンを生成する関数
+    async function generateIcons() {
+      const iconContainer = document.getElementById('icons-container');
+      iconContainer.innerHTML = ''; // コンテナをクリア
+      
+      const svgElement = document.getElementById('svg-preview').querySelector('svg');
+      const backgroundColor = document.getElementById('background-color').value;
+      
+      if (!svgElement) {
+        alert('有効なSVGが見つかりません。SVGコードを確認してください。');
+        return;
+      }
+      
+      try {
+        // 標準アイコン（192x192）
+        const png192 = await svgToPng(svgElement, 192, 192);
+        addIconToContainer('icon-192.png', png192, '192x192 標準');
+        
+        // 標準アイコン（512x512）
+        const png512 = await svgToPng(svgElement, 512, 512);
+        addIconToContainer('icon-512.png', png512, '512x512 標準');
+        
+        // マスカブルアイコン（192x192）
+        const maskable192 = await createMaskableIcon(svgElement, 192, 192, backgroundColor);
+        addIconToContainer('icon-maskable-192.png', maskable192, '192x192 マスカブル');
+        
+        // マスカブルアイコン（512x512）
+        const maskable512 = await createMaskableIcon(svgElement, 512, 512, backgroundColor);
+        addIconToContainer('icon-maskable-512.png', maskable512, '512x512 マスカブル');
+        
+      } catch (error) {
+        console.error('アイコン生成中にエラーが発生しました:', error);
+        alert('アイコン生成中にエラーが発生しました。SVGコードを確認してください。');
+      }
+    }
+    
+    // 生成されたアイコンをコンテナに追加する関数
+    function addIconToContainer(filename, dataUrl, label) {
+      const iconContainer = document.getElementById('icons-container');
+      
+      const iconItem = document.createElement('div');
+      iconItem.className = 'icon-item';
+      
+      const img = document.createElement('img');
+      img.src = dataUrl;
+      img.className = 'icon-image';
+      img.alt = filename;
+      
+      const name = document.createElement('div');
+      name.className = 'icon-name';
+      name.textContent = label;
+      
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = filename;
+      link.className = 'download-link';
+      link.textContent = 'ダウンロード';
+      
+      iconItem.appendChild(img);
+      iconItem.appendChild(name);
+      iconItem.appendChild(link);
+      
+      iconContainer.appendChild(iconItem);
+    }
+    
+    // イベントリスナーの設定
+    document.getElementById('svg-code').addEventListener('input', updateSVGPreview);
+    document.getElementById('generate-icons').addEventListener('click', generateIcons);
+    
+    // ページ読み込み時にSVGプレビューを更新
+    document.addEventListener('DOMContentLoaded', updateSVGPreview);
+    
+    // Service Worker の登録
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js')
+        .then(registration => {
+          console.log('Service Worker 登録成功:', registration);
+        })
+        .catch(error => {
+          console.log('Service Worker 登録失敗:', error);
+        });
+    }
+  </script>
+</body>
+</html>
